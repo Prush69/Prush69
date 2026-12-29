@@ -63,13 +63,21 @@ def parse(text: str) -> dict:
     raise ValueError("Invalid tool name, action, reason or fields")
 
 
+def cuda_compute_dtype(torch, device):
+    # Pre-Ampere devices may accept BF16 tensors through software emulation.
+    native_bf16 = torch.cuda.get_device_capability(device)[0] >= 8
+    if torch.version.hip:
+        native_bf16 = torch.cuda.is_bf16_supported()
+    return torch.bfloat16 if native_bf16 else torch.float16
+
+
 class LocalPlanner:
     """Single-device, greedy inference. For 4-bit NF4 use a CUDA GPU.
 
     A run-level deadline starts after loading. Time checks occur before every
     call and after generation. Transformers also checks max_time between
     decoding steps. It cannot preempt an in-flight CUDA kernel or a download.
-    A trace callback receives numeric usage and parsed labels only.
+    A trace callback receives usage, parsed labels and sanitized error codes.
     """
 
     def __init__(self, model=MODEL, *, revision=None, four_bit=False, device="auto",
@@ -103,7 +111,7 @@ class LocalPlanner:
         self.tokenizer = AutoTokenizer.from_pretrained(model, **common)
         dtype = torch.float32
         if gpu:
-            dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+            dtype = cuda_compute_dtype(torch, device)
         load = dict(torch_dtype=dtype, use_safetensors=True, **common)
         if four_bit:
             from transformers import BitsAndBytesConfig
@@ -125,48 +133,56 @@ class LocalPlanner:
 
     def __call__(self, state: dict) -> dict:
         start = time.monotonic()
-        self._remaining()
-        if self.max_calls is not None and self.usage["calls"] >= self.max_calls:
-            raise TimeoutError("Planner call budget exhausted")
-        inputs = self.tokenizer.apply_chat_template(
-            messages(state), add_generation_prompt=True, tokenize=True,
-            return_tensors="pt", return_dict=True,
-        ).to(self.device)
-        n = inputs["input_ids"].shape[-1]
-        if (n > self.max_input_tokens or
-                n + self.max_new_tokens > self.model.config.max_position_embeddings):
-            raise ValueError("Context budget exceeded. Refusing to drop evidence.")
-        limit = self._remaining()
-        opts = {"max_time": limit} if limit is not None else {}
-        self.usage["calls"] += 1
-        self.usage["prompt_tokens"] += n
-        with self.torch.inference_mode():
-            out = self.model.generate(
-                **inputs, max_new_tokens=self.max_new_tokens, do_sample=False, num_beams=1,
-                temperature=None, top_p=None, top_k=None, return_dict_in_generate=False,
-                **opts,
-            )
-        ids = out[0, n:].tolist()
-        text = self.tokenizer.decode(ids, skip_special_tokens=True)
-        self.usage["completion_tokens"] += len(ids)
-        eos = self.model.generation_config.eos_token_id
-        eos = eos if isinstance(eos, (list, tuple)) else [eos]
-        capped = len(ids) == self.max_new_tokens and ids[-1] not in eos
-        self.usage["capped"] += int(capped)
-        record = dict(call=self.usage["calls"], prompt_tokens=n, completion_tokens=len(ids),
-                      capped=capped, elapsed_ms=round((time.monotonic() - start) * 1000, 2))
+        record = dict(prompt_tokens=0, completion_tokens=0, capped=False, call=None)
         try:
             self._remaining()
-            decision = parse(text)
+            if self.max_calls is not None and self.usage["calls"] >= self.max_calls:
+                raise TimeoutError("Planner call budget exhausted")
+            inputs = self.tokenizer.apply_chat_template(
+                messages(state), add_generation_prompt=True, tokenize=True,
+                return_tensors="pt", return_dict=True,
+            ).to(self.device)
+            n = inputs["input_ids"].shape[-1]
+            if (n > self.max_input_tokens or
+                    n + self.max_new_tokens > self.model.config.max_position_embeddings):
+                record["error"] = "context_budget"
+                raise ValueError("Context budget exceeded. Refusing to drop evidence.")
+            limit = self._remaining()
+            opts = {"max_time": limit} if limit is not None else {}
+            self.usage["calls"] += 1
+            self.usage["prompt_tokens"] += n
+            record.update(call=self.usage["calls"], prompt_tokens=n)
+            with self.torch.inference_mode():
+                out = self.model.generate(
+                    **inputs, max_new_tokens=self.max_new_tokens, do_sample=False, num_beams=1,
+                    temperature=None, top_p=None, top_k=None, return_dict_in_generate=False,
+                    **opts,
+                )
+            ids = out[0, n:].tolist()
+            eos = self.model.generation_config.eos_token_id
+            eos = eos if isinstance(eos, (list, tuple)) else [eos]
+            capped = len(ids) == self.max_new_tokens and ids[-1] not in eos
+            self.usage["completion_tokens"] += len(ids)
+            self.usage["capped"] += int(capped)
+            record.update(completion_tokens=len(ids), capped=capped)
+            text = self.tokenizer.decode(ids, skip_special_tokens=True)
+            self._remaining()
+            try:
+                decision = parse(text)
+            except ValueError:
+                self.usage["invalid"] += 1
+                record["error"] = "invalid_output"
+                raise
             record.update(tool=decision["tool"], action=decision.get("action"))
             return decision
-        except ValueError:
-            self.usage["invalid"] += 1
-            record["error"] = "invalid_output"
-            raise
         except TimeoutError:
             record["error"] = "timeout"
             raise
+        except Exception as error:
+            if "error" not in record:
+                record.update(error="runtime_error", error_type=type(error).__name__)
+            raise
         finally:
             if self.trace:
+                record["elapsed_ms"] = round((time.monotonic() - start) * 1000, 2)
                 self.trace(record)
