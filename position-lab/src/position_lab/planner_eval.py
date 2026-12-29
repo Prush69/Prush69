@@ -18,7 +18,7 @@ import time
 
 from .agent import ACTIONS, fixed, investigate, rules
 from .incidents import scenarios
-from .planner import LocalPlanner, MODEL, REVISION, SYSTEM, cuda_compute_dtype
+from .planner import LocalPlanner, MODEL, REVISION, PROMPT_SPEC, cuda_compute_dtype
 
 
 DECISIONS = 6
@@ -51,9 +51,10 @@ def _fingerprint(value):
     return sha256(content.encode()).hexdigest()
 
 
-def _config(commit, requested, seconds, fixtures):
+def _config(commit, requested, seconds, fixtures, prompt_mode):
     return dict(commit=commit, requested=requested, seconds=seconds,
-                fixture_sha256=_fingerprint(fixtures), prompt_sha256=sha256(SYSTEM.encode()).hexdigest(),
+                fixture_sha256=_fingerprint(fixtures),
+                prompt_sha256=sha256(PROMPT_SPEC[prompt_mode].encode()).hexdigest(),
                 model=MODEL, revision=REVISION, quantization="4-bit NF4 double quantization",
                 do_sample=False, max_calls=DECISIONS * requested, decisions_per_case=DECISIONS,
                 max_input_tokens=INPUT_TOKENS, max_new_tokens=NEW_TOKENS)
@@ -135,14 +136,15 @@ def _outcome(case, outcome, events):
                 reads=len(tools), tools=tools, events=events)
 
 
-def run_planner(path, *, requested, seconds, commit, resume=False):
+def run_planner(path, *, requested, seconds, commit, resume=False, prompt_mode="phased"):
     """Run one writer in a unique directory. Resume only clean case checkpoints."""
     path = Path(path)
     fixtures = scenarios()
     _require(_integer(requested, 1, len(fixtures)), "Invalid case limit.")
     _require(_integer(seconds, 1, 7200), "Invalid time limit.")
     _require(isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit), "Supply a full Git SHA.")
-    config = _config(commit, requested, seconds, fixtures)
+    _require(isinstance(prompt_mode, str) and prompt_mode in PROMPT_SPEC, "Unknown planner prompt mode.")
+    config = _config(commit, requested, seconds, fixtures, prompt_mode)
     runtime = _runtime()
     if resume:
         result = _load(path)
@@ -173,7 +175,8 @@ def run_planner(path, *, requested, seconds, commit, resume=False):
         _reset_memory()
         planner = LocalPlanner(MODEL, revision=REVISION, four_bit=True, seconds=remaining,
                                max_calls=calls, max_new_tokens=NEW_TOKENS,
-                               max_input_tokens=INPUT_TOKENS, trace=active.append)
+                               max_input_tokens=INPUT_TOKENS, trace=active.append,
+                               prompt_mode=prompt_mode)
     except Exception as error:
         session["load_ms"] = round((time.monotonic() - started) * 1000, 2)
         result.update(stop_reason="model_load_error", error_type=type(error).__name__)
@@ -296,7 +299,9 @@ def validate(result, *, allow_incomplete=False, expected_commit=None):
     commit = config.get("commit")
     _require(isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit), "Invalid Git SHA.")
     _require(expected_commit is None or commit == expected_commit, "Unexpected checkout commit.")
-    _require(_fingerprint(config) == _fingerprint(_config(commit, config["requested"], config["seconds"], fixtures)),
+    allowed_configs = [_config(commit, config["requested"], config["seconds"], fixtures, mode)
+                       for mode in PROMPT_SPEC]
+    _require(any(_fingerprint(config) == _fingerprint(value) for value in allowed_configs),
              "Configuration, model or fixture fingerprint does not match.")
     runtime = result["runtime"]
     _require(isinstance(runtime, dict) and

@@ -89,6 +89,13 @@ class PlannerEvaluationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "aggregate totals"):
             planner_eval.validate(run)
 
+    def test_validates_original_prompt_and_rejects_unknown_fingerprint(self):
+        run = self.run_fake(prompt_mode="original")
+        planner_eval.validate(run)
+        run["config"]["prompt_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "fingerprint"):
+            planner_eval.validate(run)
+
     def test_rejects_evidence_and_commit_mismatches(self):
         run = self.run_fake()
         with self.assertRaisesRegex(ValueError, "Unexpected checkout commit"):
