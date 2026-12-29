@@ -1,0 +1,252 @@
+{
+  "repo": "mrm8488/bert-tiny-finetuned-squadv2",
+  "revision": "89ff7e027bc8f66536628ebe6b51c43bbc56f8a2",
+  "counts": {
+    "source": 2655,
+    "forward_passes": 9603,
+    "retained": 2446,
+    "distractor_alias": 184,
+    "no_retained_gold_alias": 25
+  },
+  "limit": 2655,
+  "metrics": {
+    "first": {
+      "count_or_net": 366.0,
+      "estimate": 0.14963205,
+      "ci95": [
+        0.13614064,
+        0.16394113
+      ]
+    },
+    "middle": {
+      "count_or_net": 131.0,
+      "estimate": 0.05355683,
+      "ci95": [
+        0.04497138,
+        0.0625511
+      ]
+    },
+    "last": {
+      "count_or_net": 114.0,
+      "estimate": 0.0466067,
+      "ci95": [
+        0.03843009,
+        0.05478332
+      ]
+    },
+    "sorted": {
+      "count_or_net": 214.0,
+      "estimate": 0.08748978,
+      "ci95": [
+        0.07645135,
+        0.09852821
+      ]
+    },
+    "alternating": {
+      "count_or_net": 212.0,
+      "estimate": 0.08667212,
+      "ci95": [
+        0.07522486,
+        0.09771055
+      ]
+    },
+    "edge_minus_middle": {
+      "count_or_net": 109.0,
+      "estimate": 0.04456255,
+      "ci95": [
+        0.03618152,
+        0.05294358
+      ],
+      "gained": 280,
+      "lost": 65
+    },
+    "alternating_minus_sorted": {
+      "count_or_net": -2.0,
+      "estimate": -0.00081766,
+      "ci95": [
+        -0.00899428,
+        0.00695012
+      ],
+      "gained": 50,
+      "lost": 52
+    },
+    "first_minus_middle": {
+      "count_or_net": 235.0,
+      "estimate": 0.09607522,
+      "ci95": [
+        0.0838103,
+        0.10915781
+      ],
+      "gained": 260,
+      "lost": 25
+    },
+    "last_minus_middle": {
+      "count_or_net": -17.0,
+      "estimate": -0.00695012,
+      "ci95": [
+        -0.01512674,
+        0.00081766
+      ],
+      "gained": 44,
+      "lost": 61
+    }
+  },
+  "exact_match": {
+    "first": {
+      "count_or_net": 225.0,
+      "estimate": 0.09198692,
+      "ci95": [
+        0.08094849,
+        0.10384301
+      ]
+    },
+    "middle": {
+      "count_or_net": 99.0,
+      "estimate": 0.04047424,
+      "ci95": [
+        0.03270646,
+        0.04824203
+      ]
+    },
+    "last": {
+      "count_or_net": 90.0,
+      "estimate": 0.03679477,
+      "ci95": [
+        0.02943581,
+        0.04456255
+      ]
+    },
+    "sorted": {
+      "count_or_net": 138.0,
+      "estimate": 0.05641864,
+      "ci95": [
+        0.0478332,
+        0.06582175
+      ]
+    },
+    "alternating": {
+      "count_or_net": 146.0,
+      "estimate": 0.05968929,
+      "ci95": [
+        0.05069501,
+        0.0690924
+      ]
+    },
+    "edge_minus_middle": {
+      "count_or_net": 58.5,
+      "estimate": 0.0239166,
+      "ci95": [
+        0.01717089,
+        0.03066231
+      ],
+      "gained": 160,
+      "lost": 47
+    },
+    "alternating_minus_sorted": {
+      "count_or_net": 8.0,
+      "estimate": 0.00327065,
+      "ci95": [
+        -0.00286182,
+        0.00981194
+      ],
+      "gained": 35,
+      "lost": 27
+    },
+    "first_minus_middle": {
+      "count_or_net": 126.0,
+      "estimate": 0.05151267,
+      "ci95": [
+        0.04170074,
+        0.06173344
+      ],
+      "gained": 143,
+      "lost": 17
+    },
+    "last_minus_middle": {
+      "count_or_net": -9.0,
+      "estimate": -0.00367948,
+      "ci95": [
+        -0.0106296,
+        0.00286182
+      ],
+      "gained": 32,
+      "lost": 41
+    }
+  },
+  "examples": {
+    "10001": {
+      "case": "nq-17",
+      "question": "what part of the brain is in the middle cranial fossa",
+      "answers": [
+        "pituitary gland",
+        "the temporal lobes",
+        "the pituitary gland",
+        "temporal lobes"
+      ],
+      "predictions": {
+        "first": "temporal lobes of the brain and the pituitary gland",
+        "middle": "cranial fossa Middle cranial fossa The middle cranial fossa",
+        "last": "cranial fossa Middle cranial fossa The middle cranial fossa",
+        "sorted": "cranial fossa Middle cranial fossa",
+        "alternating": "pituitary gland"
+      }
+    },
+    "10000": {
+      "case": "nq-30",
+      "question": "who turned out to be the mother on how i met your mother",
+      "answers": [
+        "Tracy McConnell"
+      ],
+      "predictions": {
+        "first": "Tracy McConnell",
+        "middle": "bar",
+        "last": "bar",
+        "sorted": "bar",
+        "alternating": "bar"
+      }
+    },
+    "10011": {
+      "case": "nq-47",
+      "question": "who wrote the song the glory of love",
+      "answers": [
+        "Billy Hill"
+      ],
+      "predictions": {
+        "first": "Billy Hill, recorded by Benny Goodman in 1936",
+        "middle": "1986",
+        "last": "1986",
+        "sorted": "Billy Hill, recorded by Benny Goodman in 1936",
+        "alternating": "Billy Hill, recorded by Benny Goodman in 1936"
+      }
+    },
+    "01000": {
+      "case": "nq-51",
+      "question": "when does the miz and maryse show start",
+      "answers": [
+        "2018"
+      ],
+      "predictions": {
+        "first": "2016",
+        "middle": "2018",
+        "last": "The Miz Ambrose",
+        "sorted": "2016",
+        "alternating": "2016"
+      }
+    },
+    "01010": {
+      "case": "nq-76",
+      "question": "who plays the evil doctor in wonder woman",
+      "answers": [
+        "Elena Anaya",
+        "Spanish actress Elena Anaya"
+      ],
+      "predictions": {
+        "first": "Anaya",
+        "middle": "2017 film Wonder Woman, portrayed by Spanish actress Elena Anaya",
+        "last": "2017",
+        "sorted": "2017 film Wonder Woman, portrayed by Spanish actress Elena Anaya",
+        "alternating": "2017"
+      }
+    }
+  }
+}

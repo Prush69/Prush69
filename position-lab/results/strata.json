@@ -1,0 +1,23 @@
+{
+  "1": {
+    "questions": 843,
+    "sorted_hits": 164,
+    "alternating_hits": 158,
+    "gains": 20,
+    "losses": 26
+  },
+  "2": {
+    "questions": 722,
+    "sorted_hits": 34,
+    "alternating_hits": 26,
+    "gains": 12,
+    "losses": 20
+  },
+  "3": {
+    "questions": 881,
+    "sorted_hits": 16,
+    "alternating_hits": 28,
+    "gains": 18,
+    "losses": 6
+  }
+}

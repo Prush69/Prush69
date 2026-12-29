@@ -1,0 +1,26 @@
+{
+  "backend": "gguf",
+  "context": 4096,
+  "docs": 20,
+  "limit": 1,
+  "model": "qwen.gguf",
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "nq": "nq10.jsonl.gz",
+  "nq_sha256": "192a05b27af2b09eec33ca0c94bb5cf82bcaf70d78b3bdff1258df34bf37aab9",
+  "positions": [
+    1,
+    5,
+    10
+  ],
+  "raw": false,
+  "seed": 42,
+  "threads": 1,
+  "tokens": 32,
+  "variants": [
+    "standard",
+    "repeat",
+    "gold",
+    "closed",
+    "top2"
+  ]
+}

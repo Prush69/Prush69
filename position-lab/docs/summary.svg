@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="320" viewBox="0 0 940 320" role="img" aria-label="Reader hits and document placement">
+<rect width="940" height="320" rx="18" fill="#10273d"/>
+<text x="32" y="48" font-family="Arial, sans-serif" font-size="23" fill="#f4fbff" font-weight="700">Does the reader find the answer?</text>
+<text x="32" y="79" font-family="Arial, sans-serif" font-size="15" fill="#b6ccdc" font-weight="400">BERT-Tiny   /   2,446 questions   /   3 passages</text>
+<text x="32" y="128" font-family="Arial, sans-serif" font-size="16" fill="#f4fbff" font-weight="400">First</text>
+<rect x="139" y="116" width="205" height="13" rx="4" fill="#2e485e"/>
+<rect x="139" y="116" width="153.37" height="13" rx="4" fill="#58dbc3"/>
+<text x="360" y="129" font-family="Arial, sans-serif" font-size="17" fill="#f4fbff" font-weight="700">14.96%</text>
+<text x="32" y="180" font-family="Arial, sans-serif" font-size="16" fill="#f4fbff" font-weight="400">Middle</text>
+<rect x="139" y="168" width="205" height="13" rx="4" fill="#2e485e"/>
+<rect x="139" y="168" width="54.90" height="13" rx="4" fill="#58dbc3"/>
+<text x="360" y="181" font-family="Arial, sans-serif" font-size="17" fill="#f4fbff" font-weight="700">5.36%</text>
+<text x="32" y="232" font-family="Arial, sans-serif" font-size="16" fill="#f4fbff" font-weight="400">Last</text>
+<rect x="139" y="220" width="205" height="13" rx="4" fill="#2e485e"/>
+<rect x="139" y="220" width="47.77" height="13" rx="4" fill="#58dbc3"/>
+<text x="360" y="233" font-family="Arial, sans-serif" font-size="17" fill="#f4fbff" font-weight="700">4.66%</text>
+<text x="32" y="285" font-family="Arial, sans-serif" font-size="14" fill="#b6ccdc" font-weight="400">Scale   0–20%     /     answer hits</text>
+<text x="490" y="48" font-family="Arial, sans-serif" font-size="23" fill="#f4fbff" font-weight="700">Where does the passage land?</text>
+<text x="490" y="79" font-family="Arial, sans-serif" font-size="15" fill="#b6ccdc" font-weight="400">BM25   /   2,655 questions   /   20 passages</text>
+<text x="490" y="128" font-family="Arial, sans-serif" font-size="16" fill="#f4fbff" font-weight="400">Sorted</text>
+<rect x="597" y="116" width="205" height="13" rx="4" fill="#2e485e"/>
+<rect x="597" y="116" width="145.78" height="13" rx="4" fill="#58dbc3"/>
+<text x="818" y="129" font-family="Arial, sans-serif" font-size="17" fill="#f4fbff" font-weight="700">17.78%</text>
+<text x="490" y="180" font-family="Arial, sans-serif" font-size="16" fill="#f4fbff" font-weight="400">Alternating</text>
+<rect x="597" y="168" width="205" height="13" rx="4" fill="#2e485e"/>
+<rect x="597" y="168" width="192.72" height="13" rx="4" fill="#58dbc3"/>
+<text x="818" y="181" font-family="Arial, sans-serif" font-size="17" fill="#f4fbff" font-weight="700">23.50%</text>
+<text x="490" y="285" font-family="Arial, sans-serif" font-size="14" fill="#b6ccdc" font-weight="400">Scale   0–25%     /     gold at first or last slot</text>
+</svg>
