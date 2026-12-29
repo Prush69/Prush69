@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+*.pyc
+data/
+weights/
+runs/
+*.gguf
+*.safetensors
+.pytest_cache/

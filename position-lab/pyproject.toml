@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "position-lab"
+description = "Paired evidence-placement experiments for multi-document QA"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+gguf = ["llama-cpp-python==0.3.38"]
+hf = ["torch>=2.3", "transformers>=4.45,<5", "accelerate>=0.33"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

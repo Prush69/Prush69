@@ -1,0 +1,57 @@
+{
+  "sha256": "192a05b27af2b09eec33ca0c94bb5cf82bcaf70d78b3bdff1258df34bf37aab9",
+  "cases": 2655,
+  "hits": {
+    "upstream": 83,
+    "nonempty": 82,
+    "whole_tokens": 25
+  },
+  "percent": {
+    "upstream": 3.126,
+    "nonempty": 3.089,
+    "whole_tokens": 0.942
+  },
+  "examples": {
+    "empty_only": [
+      {
+        "case": "nq-1452",
+        "alias": "",
+        "witness": ""
+      }
+    ],
+    "partial_only": [
+      {
+        "case": "nq-31",
+        "alias": "20",
+        "witness": "2001"
+      },
+      {
+        "case": "nq-88",
+        "alias": "thylakoid membrane",
+        "witness": "thylakoid membranes"
+      },
+      {
+        "case": "nq-222",
+        "alias": "ed",
+        "witness": "stampede"
+      }
+    ],
+    "whole_tokens": [
+      {
+        "case": "nq-98",
+        "alias": "vanishing point",
+        "witness": "vanishing point"
+      },
+      {
+        "case": "nq-276",
+        "alias": "nfl",
+        "witness": "nfl"
+      },
+      {
+        "case": "nq-279",
+        "alias": "president",
+        "witness": "president"
+      }
+    ]
+  }
+}

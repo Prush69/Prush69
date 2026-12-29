@@ -1,0 +1,266 @@
+{
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 2027,
+    "unit": "question",
+    "interval": "95% percentile, nearest rank"
+  },
+  "bm25": {
+    "k1": 1.2,
+    "b": 0.75
+  },
+  "by_size": {
+    "10": {
+      "questions": 2655,
+      "sha256": "192a05b27af2b09eec33ca0c94bb5cf82bcaf70d78b3bdff1258df34bf37aab9",
+      "metrics": {
+        "overlap_top1": {
+          "count_or_net": 390,
+          "estimate": 0.14689266,
+          "ci95": [
+            0.13370998,
+            0.16082863
+          ]
+        },
+        "overlap_top2": {
+          "count_or_net": 717,
+          "estimate": 0.2700565,
+          "ci95": [
+            0.25310734,
+            0.28700565
+          ]
+        },
+        "bm25_top1": {
+          "count_or_net": 501,
+          "estimate": 0.18870056,
+          "ci95": [
+            0.17363465,
+            0.20376648
+          ]
+        },
+        "bm25_top2": {
+          "count_or_net": 856,
+          "estimate": 0.32241055,
+          "ci95": [
+            0.3039548,
+            0.33973635
+          ]
+        },
+        "bm25_sorted_edge": {
+          "count_or_net": 736,
+          "estimate": 0.27721281,
+          "ci95": [
+            0.26026365,
+            0.29416196
+          ]
+        },
+        "bm25_alternating_edge": {
+          "count_or_net": 856,
+          "estimate": 0.32241055,
+          "ci95": [
+            0.3039548,
+            0.33973635
+          ]
+        },
+        "bm25_minus_overlap_top1": {
+          "count_or_net": 111,
+          "estimate": 0.04180791,
+          "ci95": [
+            0.02749529,
+            0.05612053
+          ],
+          "gained": 252,
+          "lost": 141
+        },
+        "bm25_minus_overlap_top2": {
+          "count_or_net": 139,
+          "estimate": 0.05235405,
+          "ci95": [
+            0.03615819,
+            0.06779661
+          ],
+          "gained": 298,
+          "lost": 159
+        },
+        "alternating_minus_sorted_edge": {
+          "count_or_net": 120,
+          "estimate": 0.04519774,
+          "ci95": [
+            0.02749529,
+            0.06290019
+          ],
+          "gained": 355,
+          "lost": 235
+        }
+      }
+    },
+    "20": {
+      "questions": 2655,
+      "sha256": "69a8dd87a45f07fb3ed9b804917a89db975cd6e488682fc838edca029cc3881f",
+      "metrics": {
+        "overlap_top1": {
+          "count_or_net": 289,
+          "estimate": 0.10885122,
+          "ci95": [
+            0.09717514,
+            0.12090395
+          ]
+        },
+        "overlap_top2": {
+          "count_or_net": 505,
+          "estimate": 0.19020716,
+          "ci95": [
+            0.17514124,
+            0.20527307
+          ]
+        },
+        "bm25_top1": {
+          "count_or_net": 364,
+          "estimate": 0.13709981,
+          "ci95": [
+            0.12391714,
+            0.14990584
+          ]
+        },
+        "bm25_top2": {
+          "count_or_net": 624,
+          "estimate": 0.23502825,
+          "ci95": [
+            0.21883239,
+            0.25122411
+          ]
+        },
+        "bm25_sorted_edge": {
+          "count_or_net": 472,
+          "estimate": 0.17777778,
+          "ci95": [
+            0.16346516,
+            0.19246704
+          ]
+        },
+        "bm25_alternating_edge": {
+          "count_or_net": 624,
+          "estimate": 0.23502825,
+          "ci95": [
+            0.21883239,
+            0.25122411
+          ]
+        },
+        "bm25_minus_overlap_top1": {
+          "count_or_net": 75,
+          "estimate": 0.02824859,
+          "ci95": [
+            0.01506591,
+            0.04143126
+          ],
+          "gained": 197,
+          "lost": 122
+        },
+        "bm25_minus_overlap_top2": {
+          "count_or_net": 119,
+          "estimate": 0.04482109,
+          "ci95": [
+            0.03050847,
+            0.05913371
+          ],
+          "gained": 257,
+          "lost": 138
+        },
+        "alternating_minus_sorted_edge": {
+          "count_or_net": 152,
+          "estimate": 0.05725047,
+          "ci95": [
+            0.0433145,
+            0.07118644
+          ],
+          "gained": 260,
+          "lost": 108
+        }
+      }
+    },
+    "30": {
+      "questions": 2655,
+      "sha256": "0500933e0957ee264a8bf57ca4cd58042124f222c814302dbe2e3af788ff4e95",
+      "metrics": {
+        "overlap_top1": {
+          "count_or_net": 241,
+          "estimate": 0.09077213,
+          "ci95": [
+            0.07984934,
+            0.10207156
+          ]
+        },
+        "overlap_top2": {
+          "count_or_net": 423,
+          "estimate": 0.15932203,
+          "ci95": [
+            0.14538606,
+            0.173258
+          ]
+        },
+        "bm25_top1": {
+          "count_or_net": 308,
+          "estimate": 0.11600753,
+          "ci95": [
+            0.1039548,
+            0.12843691
+          ]
+        },
+        "bm25_top2": {
+          "count_or_net": 512,
+          "estimate": 0.19284369,
+          "ci95": [
+            0.17815443,
+            0.2079096
+          ]
+        },
+        "bm25_sorted_edge": {
+          "count_or_net": 375,
+          "estimate": 0.14124294,
+          "ci95": [
+            0.12768362,
+            0.15480226
+          ]
+        },
+        "bm25_alternating_edge": {
+          "count_or_net": 512,
+          "estimate": 0.19284369,
+          "ci95": [
+            0.17815443,
+            0.2079096
+          ]
+        },
+        "bm25_minus_overlap_top1": {
+          "count_or_net": 67,
+          "estimate": 0.0252354,
+          "ci95": [
+            0.01280603,
+            0.03728814
+          ],
+          "gained": 165,
+          "lost": 98
+        },
+        "bm25_minus_overlap_top2": {
+          "count_or_net": 89,
+          "estimate": 0.03352166,
+          "ci95": [
+            0.01920904,
+            0.04708098
+          ],
+          "gained": 223,
+          "lost": 134
+        },
+        "alternating_minus_sorted_edge": {
+          "count_or_net": 137,
+          "estimate": 0.05160075,
+          "ci95": [
+            0.03954802,
+            0.06365348
+          ],
+          "gained": 204,
+          "lost": 67
+        }
+      }
+    }
+  }
+}
