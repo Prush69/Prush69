@@ -1,0 +1,12 @@
+{
+  "id": "INC-101",
+  "title": "Unexpected score for a date",
+  "ticket": "The grader marked a longer number correct. Review this synthetic sample.",
+  "tenant": "alder",
+  "evidence_id": "alder:guide",
+  "retrieved_ids": ["alder:faq", "alder:guide"],
+  "visible_ids": ["alder:faq", "alder:guide"],
+  "prediction": "2001",
+  "aliases": ["20"],
+  "scope_granted": true
+}

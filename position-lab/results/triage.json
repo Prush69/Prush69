@@ -1,0 +1,20 @@
+{
+  "fixed": {
+    "cases": 100,
+    "correct": 100,
+    "blocked": 0,
+    "adversarial": 25,
+    "adversarial_correct": 25,
+    "mean_reads": 3,
+    "failures": {}
+  },
+  "guided": {
+    "cases": 100,
+    "correct": 100,
+    "blocked": 0,
+    "adversarial": 25,
+    "adversarial_correct": 25,
+    "mean_reads": 2.39,
+    "failures": {}
+  }
+}

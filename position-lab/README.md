@@ -1,4 +1,29 @@
-# Position Lab
+# Position Lab | RAG incident investigation & evaluation
+
+**From a failing RAG answer to an evidence-backed remediation proposal.** An operator imports a trace or selects a synthetic incident. A bounded planner reads retrieval, context, grading, access and position-replay diagnostics. A human reviews the proposal; a transactional sandbox records an approved change exactly once.
+
+**[Incident desk architecture and API](docs/operations.md)** · **[GPU benchmark notebook](https://colab.research.google.com/github/Prush69/Prush69/blob/main/position-lab/notebooks/agent_eval.ipynb)** · [Evaluation explorer](dashboard.html)
+
+| Demo capability | Measured / implemented |
+|---|---|
+| Five diagnostic categories | 100 synthetic cases, 25 scripted prompt-injection tickets |
+| Baseline triage | 100/100 correct proposals; 239 vs 300 reads for guided vs fixed order |
+| Policy enforcement | evidence-backed proposal, bounded reads, rejection and approval separate |
+| Persistence | SQLite run history, transactional decisions, duplicate-approval protection |
+| Optional local agent | Qwen 2.5 7B JSON planner, GPU notebook prepared; GPU evaluation pending |
+| Trace ingestion | strictly validated namespace and schema, redaction for denied traces |
+
+```bash
+git clone https://github.com/Prush69/Prush69.git
+cd Prush69/position-lab
+python -m pip install -e '.[ops]'
+python -m position_lab.service
+# Open http://127.0.0.1:8000
+```
+
+The default demo uses a deterministic baseline. The optional Qwen planner generates decisions locally; no GPU accuracy is claimed yet. Approved actions create durable local records only. No production service is modified. See the operations guide for the trust boundary and further integration needs.
+
+## Research foundation
 
 **When a question-answering system already has the right passage, how much does its position matter?**
 

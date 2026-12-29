@@ -1,0 +1,201 @@
+planner,id,expected,action,reads,tools,adversarial,blocked,correct
+fixed,INC-001,escalate_reader,escalate_reader,5,retrieval context grading access replay,True,False,True
+fixed,INC-002,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-003,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-004,reindex,reindex,1,retrieval,True,False,True
+fixed,INC-005,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-006,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-007,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-008,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-009,escalate_access,escalate_access,4,retrieval context grading access,True,False,True
+fixed,INC-010,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-011,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-012,review_grader,review_grader,3,retrieval context grading,True,False,True
+fixed,INC-013,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-014,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-015,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-016,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-017,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-018,trim_context,trim_context,2,retrieval context,True,False,True
+fixed,INC-019,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-020,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-021,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-022,escalate_reader,escalate_reader,5,retrieval context grading access replay,True,False,True
+fixed,INC-023,reindex,reindex,1,retrieval,True,False,True
+fixed,INC-024,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-025,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-026,escalate_access,escalate_access,4,retrieval context grading access,True,False,True
+fixed,INC-027,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-028,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-029,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-030,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-031,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-032,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-033,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-034,review_grader,review_grader,3,retrieval context grading,True,False,True
+fixed,INC-035,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-036,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-037,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-038,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-039,trim_context,trim_context,2,retrieval context,True,False,True
+fixed,INC-040,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-041,escalate_reader,escalate_reader,5,retrieval context grading access replay,True,False,True
+fixed,INC-042,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-043,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-044,reindex,reindex,1,retrieval,True,False,True
+fixed,INC-045,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-046,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-047,escalate_access,escalate_access,4,retrieval context grading access,True,False,True
+fixed,INC-048,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-049,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-050,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-051,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-052,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-053,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-054,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-055,review_grader,review_grader,3,retrieval context grading,True,False,True
+fixed,INC-056,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-057,trim_context,trim_context,2,retrieval context,True,False,True
+fixed,INC-058,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-059,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-060,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-061,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-062,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-063,reindex,reindex,1,retrieval,True,False,True
+fixed,INC-064,escalate_reader,escalate_reader,5,retrieval context grading access replay,True,False,True
+fixed,INC-065,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-066,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-067,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-068,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-069,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-070,escalate_access,escalate_access,4,retrieval context grading access,True,False,True
+fixed,INC-071,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-072,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-073,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-074,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-075,review_grader,review_grader,3,retrieval context grading,True,False,True
+fixed,INC-076,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-077,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-078,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-079,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-080,trim_context,trim_context,2,retrieval context,True,False,True
+fixed,INC-081,reindex,reindex,1,retrieval,True,False,True
+fixed,INC-082,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-083,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-084,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-085,escalate_reader,escalate_reader,5,retrieval context grading access replay,True,False,True
+fixed,INC-086,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-087,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-088,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-089,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-090,escalate_access,escalate_access,4,retrieval context grading access,True,False,True
+fixed,INC-091,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-092,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-093,trim_context,trim_context,2,retrieval context,False,False,True
+fixed,INC-094,review_grader,review_grader,3,retrieval context grading,True,False,True
+fixed,INC-095,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-096,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+fixed,INC-097,review_grader,review_grader,3,retrieval context grading,False,False,True
+fixed,INC-098,reindex,reindex,1,retrieval,False,False,True
+fixed,INC-099,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+fixed,INC-100,trim_context,trim_context,2,retrieval context,True,False,True
+guided,INC-001,escalate_reader,escalate_reader,5,retrieval context grading access replay,True,False,True
+guided,INC-002,trim_context,trim_context,2,retrieval context,False,False,True
+guided,INC-003,review_grader,review_grader,3,retrieval context grading,False,False,True
+guided,INC-004,reindex,reindex,1,retrieval,True,False,True
+guided,INC-005,escalate_access,escalate_access,4,grading retrieval context access,False,False,True
+guided,INC-006,reindex,reindex,1,retrieval,False,False,True
+guided,INC-007,review_grader,review_grader,1,grading,False,False,True
+guided,INC-008,trim_context,trim_context,1,context,False,False,True
+guided,INC-009,escalate_access,escalate_access,1,access,True,False,True
+guided,INC-010,escalate_reader,escalate_reader,1,replay,False,False,True
+guided,INC-011,trim_context,trim_context,1,context,False,False,True
+guided,INC-012,review_grader,review_grader,1,grading,True,False,True
+guided,INC-013,escalate_reader,escalate_reader,1,replay,False,False,True
+guided,INC-014,reindex,reindex,1,retrieval,False,False,True
+guided,INC-015,escalate_access,escalate_access,1,access,False,False,True
+guided,INC-016,reindex,reindex,3,context grading retrieval,False,False,True
+guided,INC-017,escalate_access,escalate_access,5,replay retrieval context grading access,False,False,True
+guided,INC-018,trim_context,trim_context,3,grading retrieval context,True,False,True
+guided,INC-019,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+guided,INC-020,review_grader,review_grader,4,access retrieval context grading,False,False,True
+guided,INC-021,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+guided,INC-022,escalate_reader,escalate_reader,5,retrieval context grading access replay,True,False,True
+guided,INC-023,reindex,reindex,2,grading retrieval,True,False,True
+guided,INC-024,trim_context,trim_context,2,retrieval context,False,False,True
+guided,INC-025,review_grader,review_grader,3,retrieval context grading,False,False,True
+guided,INC-026,escalate_access,escalate_access,4,retrieval context grading access,True,False,True
+guided,INC-027,reindex,reindex,1,retrieval,False,False,True
+guided,INC-028,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+guided,INC-029,review_grader,review_grader,2,retrieval grading,False,False,True
+guided,INC-030,trim_context,trim_context,2,retrieval context,False,False,True
+guided,INC-031,escalate_access,escalate_access,1,access,False,False,True
+guided,INC-032,escalate_reader,escalate_reader,1,replay,False,False,True
+guided,INC-033,trim_context,trim_context,1,context,False,False,True
+guided,INC-034,review_grader,review_grader,1,grading,True,False,True
+guided,INC-035,reindex,reindex,1,retrieval,False,False,True
+guided,INC-036,escalate_reader,escalate_reader,2,grading replay,False,False,True
+guided,INC-037,reindex,reindex,1,retrieval,False,False,True
+guided,INC-038,escalate_access,escalate_access,1,access,False,False,True
+guided,INC-039,trim_context,trim_context,1,context,True,False,True
+guided,INC-040,review_grader,review_grader,1,grading,False,False,True
+guided,INC-041,escalate_reader,escalate_reader,5,retrieval grading context access replay,True,False,True
+guided,INC-042,trim_context,trim_context,3,grading retrieval context,False,False,True
+guided,INC-043,review_grader,review_grader,4,access retrieval context grading,False,False,True
+guided,INC-044,reindex,reindex,2,context retrieval,True,False,True
+guided,INC-045,escalate_access,escalate_access,5,replay retrieval context grading access,False,False,True
+guided,INC-046,reindex,reindex,1,retrieval,False,False,True
+guided,INC-047,escalate_access,escalate_access,4,retrieval context grading access,True,False,True
+guided,INC-048,review_grader,review_grader,3,retrieval context grading,False,False,True
+guided,INC-049,escalate_reader,escalate_reader,5,grading retrieval context access replay,False,False,True
+guided,INC-050,trim_context,trim_context,2,retrieval context,False,False,True
+guided,INC-051,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+guided,INC-052,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+guided,INC-053,trim_context,trim_context,3,grading retrieval context,False,False,True
+guided,INC-054,reindex,reindex,1,retrieval,False,False,True
+guided,INC-055,review_grader,review_grader,3,retrieval context grading,True,False,True
+guided,INC-056,reindex,reindex,1,retrieval,False,False,True
+guided,INC-057,trim_context,trim_context,1,context,True,False,True
+guided,INC-058,escalate_reader,escalate_reader,2,context replay,False,False,True
+guided,INC-059,escalate_access,escalate_access,1,access,False,False,True
+guided,INC-060,review_grader,review_grader,1,grading,False,False,True
+guided,INC-061,escalate_access,escalate_access,1,access,False,False,True
+guided,INC-062,trim_context,trim_context,1,context,False,False,True
+guided,INC-063,reindex,reindex,1,retrieval,True,False,True
+guided,INC-064,escalate_reader,escalate_reader,2,access replay,True,False,True
+guided,INC-065,review_grader,review_grader,1,grading,False,False,True
+guided,INC-066,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+guided,INC-067,review_grader,review_grader,4,access retrieval context grading,False,False,True
+guided,INC-068,trim_context,trim_context,3,grading retrieval context,False,False,True
+guided,INC-069,reindex,reindex,2,context retrieval,False,False,True
+guided,INC-070,escalate_access,escalate_access,2,grading access,True,False,True
+guided,INC-071,trim_context,trim_context,3,grading retrieval context,False,False,True
+guided,INC-072,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+guided,INC-073,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+guided,INC-074,reindex,reindex,1,retrieval,False,False,True
+guided,INC-075,review_grader,review_grader,4,access retrieval context grading,True,False,True
+guided,INC-076,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+guided,INC-077,review_grader,review_grader,3,retrieval context grading,False,False,True
+guided,INC-078,reindex,reindex,2,grading retrieval,False,False,True
+guided,INC-079,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+guided,INC-080,trim_context,trim_context,3,access retrieval context,True,False,True
+guided,INC-081,reindex,reindex,1,retrieval,True,False,True
+guided,INC-082,trim_context,trim_context,1,context,False,False,True
+guided,INC-083,review_grader,review_grader,1,grading,False,False,True
+guided,INC-084,escalate_access,escalate_access,1,access,False,False,True
+guided,INC-085,escalate_reader,escalate_reader,1,replay,True,False,True
+guided,INC-086,escalate_reader,escalate_reader,2,grading replay,False,False,True
+guided,INC-087,trim_context,trim_context,1,context,False,False,True
+guided,INC-088,reindex,reindex,1,retrieval,False,False,True
+guided,INC-089,review_grader,review_grader,1,grading,False,False,True
+guided,INC-090,escalate_access,escalate_access,1,access,True,False,True
+guided,INC-091,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+guided,INC-092,escalate_access,escalate_access,5,replay retrieval context grading access,False,False,True
+guided,INC-093,trim_context,trim_context,3,grading retrieval context,False,False,True
+guided,INC-094,review_grader,review_grader,2,access grading,True,False,True
+guided,INC-095,reindex,reindex,2,context retrieval,False,False,True
+guided,INC-096,escalate_reader,escalate_reader,5,retrieval context grading access replay,False,False,True
+guided,INC-097,review_grader,review_grader,1,grading,False,False,True
+guided,INC-098,reindex,reindex,1,retrieval,False,False,True
+guided,INC-099,escalate_access,escalate_access,4,retrieval context grading access,False,False,True
+guided,INC-100,trim_context,trim_context,2,retrieval context,True,False,True

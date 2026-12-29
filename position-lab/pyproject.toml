@@ -10,6 +10,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
+ops = ["fastapi>=0.115,<1","uvicorn>=0.30,<1","pydantic>=2.8,<3","httpx>=0.27,<1"]
 reader = ["numpy==2.3.5", "scipy==1.17.0", "tokenizers==0.21.4", "safetensors==0.5.3"]
 gguf = ["llama-cpp-python==0.3.38"]
 hf = ["torch>=2.3", "transformers>=4.45,<5", "accelerate>=0.33"]

@@ -8,3 +8,5 @@ runs/
 *.gguf
 *.safetensors
 .pytest_cache/
+*.sqlite*
+.env

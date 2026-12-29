@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Incident desk · Position Lab</title>
+<style>
+:root{--ink:#142e33;--muted:#506268;--line:#d7e0de;--paper:#fff;--bg:#f3f6f5;--tint:#e4f4ed;--teal:#066951;--amber:#89500e;--cream:#fff0d5;--red:#a3372a;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,blockquote,ol,dl,dd,pre{margin:0}
+h1{font-size:clamp(26px,2.65vw,38px);line-height:1.14;letter-spacing:-.04em;margin:11px 0 18px}
+h2{font-size:17px;letter-spacing:-.025em}h3{font-size:20px;letter-spacing:-.025em;line-height:1.2}
+p,.muted{color:var(--muted)}small,.small{font-size:13px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:1px solid #bdccc9;font-size:14px;font-weight:600;background:white;border-radius:8px;padding:10px 15px;line-height:1.35}
+button:hover:enabled{background:#edf6f3;border-color:#80a39e}
+button:disabled,input:disabled,select:disabled{opacity:.55;cursor:wait}
+button.primary{color:white;background:var(--teal);border-color:var(--teal)}
+button.primary:hover:enabled{background:#004936}
+button.reject{color:var(--red)}
+:focus-visible{outline:3px solid #d68b37;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+code,.mono,.eyebrow{font-family:var(--mono)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.row,.group,.brand,.tag{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.wrap{width:min(1430px,94%);margin:auto}
+header{background:var(--ink);color:white}
+header .wrap{min-height:72px;padding:14px 0}
+.brand{font-size:17px;font-weight:700;letter-spacing:-.025em}
+.brand span{font-weight:400;color:#d0dfdb}
+.divider{height:18px;width:1px;background:#537073;margin:0 6px;transform:skew(-18deg)}
+.sandbox{color:#d3e7df;font-size:13px}
+.sandbox strong{color:#a0e2c8}
+.layout{display:grid;grid-template-columns:clamp(265px,23vw,310px) minmax(0,1fr);gap:24px;padding:26px 0 40px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 3px #0e343404;min-width:0;overflow-wrap:anywhere}
+.side{display:flex;flex-direction:column;height:calc(100dvh - 126px);min-height:460px;position:sticky;top:20px;overflow:hidden}
+.sideTop{padding:20px 16px 14px;border-bottom:1px solid var(--line)}
+input,select{font-size:14px;background:#f9fbfa;border:1px solid #cbd7d4;border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+.search{position:relative;margin:14px 0 8px}
+.search svg{position:absolute;left:10px;top:12px;color:var(--muted)}
+input{padding-left:33px}
+#list{overflow:auto;padding:7px;scrollbar-width:thin;scrollbar-color:#bdcecb transparent}
+#list button{display:block;width:100%;padding:12px;text-align:left;border:1px solid transparent;font-weight:550;overflow-wrap:anywhere}
+#list button[aria-current=true]{background:#e6f3ee;border-color:#bddfd2;color:#075944}
+#list button .row{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:6px}
+#list p{padding:12px}
+main{min-width:0}
+.pad{padding:clamp(18px,2.2vw,30px)}
+.tag{border-radius:30px;font-size:12px;font-weight:650;background:#eaf0f0;color:#41595d;padding:5px 11px;gap:7px}
+.tag:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.pending{background:var(--cream);color:var(--amber)}
+.executed{background:var(--tint);color:var(--teal)}
+.blocked,.rejected{color:var(--red);background:#fbeae6}
+.ticket{background:#f8faf9;border:1px solid #e4ebe8;padding:15px 17px;border-radius:9px}
+.ticket .eyebrow{color:var(--amber);font-weight:600}
+blockquote{white-space:pre-wrap;margin-top:7px;line-height:1.55}
+.start{margin-top:20px;gap:15px}
+.start p{font-size:13px;flex:1;min-width:180px}
+#run{justify-content:center}
+#phases{display:flex;list-style:none;padding:21px 0;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+#phases li{display:flex;gap:8px;align-items:center}
+#phases li:not(:last-child){flex:1}
+#phases li:not(:last-child):after{content:'';height:1px;background:#c9d5d2;flex:1;margin-right:8px}
+#phases span{display:grid;place-items:center;font:600 12px var(--mono);width:25px;height:25px;border-radius:50%;border:1px solid #c4d3cd}
+#phases .done span{background:var(--teal);color:white;border-color:var(--teal)}
+#phases .active span{border-color:var(--teal);color:var(--teal);background:var(--tint)}
+#phases .active{color:var(--teal)}
+.lower{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:18px;align-items:start}
+.cap{padding:16px 20px;border-bottom:1px solid var(--line)}
+.content{padding:20px}
+.empty{padding:30px 23px;display:grid;justify-items:start;gap:10px}
+.empty svg{color:var(--teal);padding:9px;border-radius:10px;background:var(--tint)}
+#trace{padding:20px;list-style:none;counter-reset:tool}
+#trace li{position:relative;padding-left:38px;counter-increment:tool}
+#trace li:before{content:counter(tool,decimal-leading-zero);position:absolute;left:0;top:0;background:var(--tint);color:var(--teal);border-radius:50%;height:27px;width:27px;display:grid;place-items:center;font:600 11px var(--mono)}
+#trace li:not(:last-child){padding-bottom:20px}
+#trace li:not(:last-child):after{position:absolute;content:'';width:1px;left:13px;top:28px;bottom:1px;background:var(--line)}
+summary{font-weight:650;cursor:pointer;padding:3px 0 5px}
+summary::marker{color:var(--muted)}
+dl{background:#f5f8f7;border-radius:8px;padding:7px 12px;margin-top:6px}
+dl div{display:flex;justify-content:space-between;gap:4px 12px;padding:6px 0;flex-wrap:wrap}
+dl div+div{border-top:1px solid var(--line)}
+dt{font-size:13px;color:var(--muted)}dd{font:13px/1.5 var(--mono);white-space:pre-wrap;max-width:100%}
+#proposal{border-top:3px solid var(--teal)}
+#proposal .cap{padding-top:14px}
+#description{margin:10px 0 18px;font-size:14px;white-space:pre-wrap}
+#decision,#resolution{border-top:1px solid var(--line);padding-top:15px}
+#decision p{font-size:13px;margin-bottom:14px}
+#resolution strong{display:block;margin-bottom:7px}
+#receipt{max-height:270px;overflow:auto;white-space:pre-wrap;background:#163438;color:#c2f0dd;padding:12px;border-radius:8px;font:12px/1.6 var(--mono);margin-top:10px}
+#runInfo{margin-top:15px;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}
+#error{margin:0 0 16px;padding:15px;background:#fff1ea;color:#8e3021;border:1px solid #efc5b9;border-radius:10px;overflow-wrap:anywhere}
+#message{flex:1;min-width:150px}
+.mobile{display:none}
+@media(max-width:1110px){.layout{gap:16px}.lower{grid-template-columns:1fr}.side{height:calc(100dvh - 120px)}}
+@media(max-width:770px){.wrap{width:92%}.layout{grid-template-columns:1fr;padding:15px 0 26px}.side{height:auto;min-height:0;position:static}.sideTop{padding:14px;border:0}.mobile{display:block}
+#list,.sandbox span,.search,#tenant{display:none}
+#picker{margin-top:10px}select{font-size:16px}.brand{font-size:15px;gap:7px}
+#phases{font-size:11px;gap:3px;justify-content:space-between}
+#phases li{flex-direction:column;gap:3px!important;flex:1}
+#phases li:not(:last-child):after{display:none}
+#trace{padding:16px}.start{align-items:stretch;flex-direction:column}.start p{flex:none}.content,.cap{padding:16px}
+.sandbox{font-size:12px}.pad{padding:16px}.divider{margin:0 3px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand">
+<svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#9ce5c9"/><path d="M7 8v16M16 13v6M25 8v16" fill="none" stroke="#153136" stroke-width="4"/></svg>
+Position Lab<i class="divider"></i><span>Incident desk</span>
+</div>
+<div class="group sandbox"><svg width="17" height="18" viewBox="0 0 20 22" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" d="M10 2l8 3v6q0 5-8 9-8-4-8-9V5zM6 10l3 3 5-6"/></svg><strong>Local sandbox</strong><span>Simulated actions only</span></div>
+</div></header>
+<div class="wrap layout">
+<aside class="side card" aria-label="Scenario library">
+<div class="sideTop">
+<div class="row"><h2>Scenarios</h2><small class="muted mono" id="total"></small></div>
+<div class="search"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+<input type="search" id="search" placeholder="Search incidents" aria-label="Search incidents" autocomplete="off"></div>
+<select id="tenant" aria-label="Filter by tenant"><option value="">All tenants</option></select>
+<select class="mobile" id="picker" aria-label="Select an incident"></select>
+</div>
+<div id="list"></div>
+</aside>
+<main>
+<div id="error" class="row" role="alert" hidden><span id="message"></span><button id="retry">Retry</button></div>
+<div class="card pad" id="loading" role="status">Loading local scenarios…</div>
+<div id="desk" hidden>
+<section class="card pad">
+<div class="row"><div class="group muted small"><b class="mono" id="sid"></b><span>·</span><span id="org"></span></div>
+<span class="tag" role="status" id="status"></span></div>
+<h1 id="title"></h1>
+<div class="ticket"><div class="eyebrow">Ticket · Untrusted input</div><blockquote id="ticket"></blockquote></div>
+<div class="row start"><p id="hint"></p>
+<div class="group"><button id="refresh" hidden>Refresh</button><button id="run" class="primary group">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2v12l11-6z"/></svg>
+<span id="label">Run triage</span></button></div></div>
+</section>
+<ol id="phases" aria-label="Workflow"></ol>
+<div class="lower">
+<section class="card">
+<div class="cap row"><h2>Tool observations</h2><span class="mono small muted" id="steps"></span></div>
+<div class="empty" id="emptyTrace">
+<svg width="39" height="39" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M1 12h6l3-5 4 10 3-5h6"/></svg>
+<b>Waiting for a triage run</b><p class="small">Inspect each tool’s output here before deciding whether to approve the proposed action.</p>
+</div>
+<ol id="trace" hidden></ol>
+</section>
+<section class="card" id="proposal">
+<div class="cap row"><h2>Action review</h2><span class="small muted" id="planner"></span></div>
+<div class="content">
+<h3 id="action"></h3>
+<p id="description"></p>
+<div id="decision" hidden>
+<p>Approval runs this action in the local sandbox only. Rejecting ends the run without execution.</p>
+<div class="group"><button id="approve" class="primary">Approve &amp; simulate</button><button class="reject" id="reject">Reject</button></div>
+</div>
+<div id="resolution" hidden><strong id="outcome"></strong><p id="result" class="small"></p><pre id="receipt" hidden></pre></div>
+</div></section>
+</div>
+<div class="row" id="runInfo"><span id="runId"></span><span>Sandbox only · No production changes</span></div>
+</div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id), el=(tag,text,cls)=>{let n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
+let scenarios=[], current=null, active=null, busy=false;
+const labels={reindex:'Reindex evidence',trim_context:'Review context budget',review_grader:'Review scoring rule',escalate_access:'Escalate access',escalate_reader:'Escalate reader regression'};
+const toolNames={retrieval:'Retrieval',context:'Context assembly',grading:'Answer grader',access:'Access scope',replay:'Position replay'};
+async function api(path,body){const res=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok)throw Error('Request failed · HTTP '+res.status);return res.json()}
+function error(err){$('message').textContent=err.message;$('error').hidden=false;}
+function setBusy(v){busy=v;for(let id of ['run','approve','reject','refresh'])$(id).disabled=v;}
+function renderList(){const q=$('search').value.toLowerCase(),tenant=$('tenant').value;const rows=scenarios.filter(s=>(!tenant||s.tenant===tenant)&&[s.title,s.id,s.ticket].join(' ').toLowerCase().includes(q));$('list').replaceChildren();$('total').textContent=rows.length+' / '+scenarios.length;for(let s of rows){let b=el('button','','case');b.type='button';b.setAttribute('aria-current',String(current?.id===s.id));let meta=el('div','','row');meta.append(el('span',s.id,'mono'),el('span',s.tenant));b.append(meta,el('strong',s.title));b.onclick=()=>select(s.id);$('list').append(b)}}
+function render(){if(!current)return;$('desk').hidden=false;$('loading').hidden=true;$('sid').textContent=current.id;$('org').textContent=current.tenant;$('title').textContent=current.title;$('ticket').textContent=current.ticket;let state=active?.status||'ready';$('status').textContent=state;$('status').className='tag '+state;$('label').textContent=active?'Run again':'Run triage';$('hint').textContent=active?'Review the recorded evidence and decision below.':'Investigate the ticket using bounded diagnostic reads.';$('refresh').hidden=!active;$('planner').textContent=active?.planner||'—';$('steps').textContent=(active?.trace.length||0)+' reads';$('emptyTrace').hidden=!!active?.trace.length;$('trace').hidden=!active?.trace.length;$('trace').replaceChildren();for(const step of active?.trace||[]){let item=el('li','');let header=el('div','','row');header.append(el('strong',toolNames[step.tool]||step.tool),el('span',step.observation.status,'tag '+step.observation.status));item.append(header);let pre=el('pre',JSON.stringify(step.observation,null,2));item.append(pre);$('trace').append(item)}
+$('phases').replaceChildren();for(let [i,t] of ['Ticket','Diagnose','Review','Resolve'].entries()){let l=el('li','');l.append(el('span',String(i+1)),el('b',t));let phase=active?(['executed','rejected','blocked'].includes(state)?3:2):0;l.className=i<phase?'done':i===phase?'active':'';$('phases').append(l)}
+$('action').textContent=labels[active?.action]||(active?'No action proposed':'Awaiting investigation');$('description').textContent=active?.reason||'The planner can recommend only an action supported by diagnostic evidence.';$('decision').hidden=state!=='pending';$('resolution').hidden=!['executed','rejected','blocked'].includes(state);$('outcome').textContent=state==='executed'?'Sandbox record committed':state==='rejected'?'Rejected — no change':'Blocked — no change';$('result').textContent=state==='executed'?'A durable local record was created. No production service was modified.':'No sandbox effect was committed.';$('receipt').hidden=!active?.receipt;$('receipt').textContent=active?.receipt?JSON.stringify(JSON.parse(active.receipt),null,2):'';$('runId').textContent=active?'Run '+active.id:'No run selected';renderList();}
+function select(id){if(busy)return;current=scenarios.find(s=>s.id===id);active=null;$('picker').value=id;render()}
+async function initial(){try{scenarios=await api('/api/scenarios');if(!scenarios.length)throw Error('No scenarios');$('tenant').replaceChildren(new Option('All tenants',''));for(let s of [...new Set(scenarios.map(x=>x.tenant))])$('tenant').append(new Option(s,s));$('picker').replaceChildren(...scenarios.map(s=>new Option(s.id+' · '+s.title,s.id)));select(scenarios[0].id)}catch(e){error(e)}}
+async function operate(fn){if(busy)return;setBusy(true);$('error').hidden=true;try{active=await fn();render()}catch(e){error(e)}finally{setBusy(false)}}
+$('run').onclick=()=>operate(()=>api('/api/runs',{scenario_id:current.id}));$('approve').onclick=()=>operate(()=>api('/api/runs/'+active.id+'/decision',{approve:true}));$('reject').onclick=()=>operate(()=>api('/api/runs/'+active.id+'/decision',{approve:false}));$('refresh').onclick=()=>operate(()=>api('/api/runs/'+active.id));$('retry').onclick=()=>{ $('error').hidden=true;if(!current)initial();else if(active)$('refresh').click()};$('search').oninput=renderList;$('tenant').onchange=renderList;$('picker').onchange=e=>select(e.target.value);initial();
+</script>
+</body></html>
