@@ -10,6 +10,8 @@ python -m position_lab.service
 # Open http://127.0.0.1:8000
 ```
 
+Use **Import trace** to load [`examples/trace.json`](../examples/trace.json). The trace lists the supporting document in both the retrieved and visible document IDs. The grader accepts `20` inside `2001` under substring matching and rejects it with token boundaries. The desk proposes a scoring-rule review. Reject the first run, import a second copy, and use **Approve & simulate** to commit a sandbox receipt. Reload the page at the same URL to recover the active run. The [project README](../README.md#run-the-incident-desk) includes the API approval retry.
+
 Optional ML planner (requires the HF extra and appropriate hardware). With a CUDA device and bitsandbytes installed:
 
 ```bash
@@ -50,4 +52,4 @@ The approved effect is a durable **sandbox remediation record**, not a live inde
 
 Both deterministic planners achieved 100/100 proposals matching fixture labels. Fixed search read 300 probes, symptom-guided search read 239 (20.3% fewer). This is a controlled workload, not a production performance estimate or an LLM accuracy claim. The benchmark includes no actual changes. API tests separately cover approval, rejection, persistence, concurrent retries and isolation.
 
-To regenerate checked-in compact outputs, run `python tools/triage_eval.py --output runs/triage.json` and compare the JSON and CSV with `results/triage.json` and `results/triage.csv`. The current full test suite passed 38 tests, including all 100 cases via the API with 50 approvals and 50 rejections. The frontend JavaScript passed syntax checking; browser rendering was not verified because the workspace browser executable was unavailable.
+To regenerate checked-in compact outputs, run `python tools/triage_eval.py --output runs/triage.json` and compare the JSON and CSV with `results/triage.json` and `results/triage.csv`. The [API test suite](../tests/test_agent_service.py) exercises all 100 synthetic cases with 50 approvals and 50 rejections. The [operator screenshot](operator-demo.png) shows the approved grading trace and its receipt.

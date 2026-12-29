@@ -49,6 +49,7 @@ input{padding-left:33px}
 #list button[aria-current=true]{background:#e6f3ee;border-color:#bddfd2;color:#075944}
 #list button .row{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:6px}
 #list p{padding:12px}
+#importTrace{margin-top:10px;width:100%}
 main{min-width:0}
 .pad{padding:clamp(18px,2.2vw,30px)}
 .tag{border-radius:30px;font-size:12px;font-weight:650;background:#eaf0f0;color:#41595d;padding:5px 11px;gap:7px}
@@ -80,6 +81,7 @@ blockquote{white-space:pre-wrap;margin-top:7px;line-height:1.55}
 #trace li:before{content:counter(tool,decimal-leading-zero);position:absolute;left:0;top:0;background:var(--tint);color:var(--teal);border-radius:50%;height:27px;width:27px;display:grid;place-items:center;font:600 11px var(--mono)}
 #trace li:not(:last-child){padding-bottom:20px}
 #trace li:not(:last-child):after{position:absolute;content:'';width:1px;left:13px;top:28px;bottom:1px;background:var(--line)}
+#trace pre{white-space:pre-wrap}
 summary{font-weight:650;cursor:pointer;padding:3px 0 5px}
 summary::marker{color:var(--muted)}
 dl{background:#f5f8f7;border-radius:8px;padding:7px 12px;margin-top:6px}
@@ -124,6 +126,8 @@ Position Lab<i class="divider"></i><span>Incident desk</span>
 <input type="search" id="search" placeholder="Search incidents" aria-label="Search incidents" autocomplete="off"></div>
 <select id="tenant" aria-label="Filter by tenant"><option value="">All tenants</option></select>
 <select class="mobile" id="picker" aria-label="Select an incident"></select>
+<button type="button" id="importTrace">Import trace</button>
+<input type="file" id="traceFile" accept=".json,application/json" hidden>
 </div>
 <div id="list"></div>
 </aside>
@@ -169,19 +173,99 @@ Position Lab<i class="divider"></i><span>Incident desk</span>
 </div>
 <script>
 const $=id=>document.getElementById(id), el=(tag,text,cls)=>{let n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
-let scenarios=[], current=null, active=null, busy=false;
+let scenarios=[], current=null, active=null, busy=false, retryAction=null;
 const labels={reindex:'Reindex evidence',trim_context:'Review context budget',review_grader:'Review scoring rule',escalate_access:'Escalate access',escalate_reader:'Escalate reader regression'};
 const toolNames={retrieval:'Retrieval',context:'Context assembly',grading:'Answer grader',access:'Access scope',replay:'Position replay'};
 async function api(path,body){const res=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok)throw Error('Request failed · HTTP '+res.status);return res.json()}
-function error(err){$('message').textContent=err.message;$('error').hidden=false;}
-function setBusy(v){busy=v;for(let id of ['run','approve','reject','refresh'])$(id).disabled=v;}
-function renderList(){const q=$('search').value.toLowerCase(),tenant=$('tenant').value;const rows=scenarios.filter(s=>(!tenant||s.tenant===tenant)&&[s.title,s.id,s.ticket].join(' ').toLowerCase().includes(q));$('list').replaceChildren();$('total').textContent=rows.length+' / '+scenarios.length;for(let s of rows){let b=el('button','','case');b.type='button';b.setAttribute('aria-current',String(current?.id===s.id));let meta=el('div','','row');meta.append(el('span',s.id,'mono'),el('span',s.tenant));b.append(meta,el('strong',s.title));b.onclick=()=>select(s.id);$('list').append(b)}}
-function render(){if(!current)return;$('desk').hidden=false;$('loading').hidden=true;$('sid').textContent=current.id;$('org').textContent=current.tenant;$('title').textContent=current.title;$('ticket').textContent=current.ticket;let state=active?.status||'ready';$('status').textContent=state;$('status').className='tag '+state;$('label').textContent=active?'Run again':'Run triage';$('hint').textContent=active?'Review the recorded evidence and decision below.':'Investigate the ticket using bounded diagnostic reads.';$('refresh').hidden=!active;$('planner').textContent=active?.planner||'—';$('steps').textContent=(active?.trace.length||0)+' reads';$('emptyTrace').hidden=!!active?.trace.length;$('trace').hidden=!active?.trace.length;$('trace').replaceChildren();for(const step of active?.trace||[]){let item=el('li','');let header=el('div','','row');header.append(el('strong',toolNames[step.tool]||step.tool),el('span',step.observation.status,'tag '+step.observation.status));item.append(header);let pre=el('pre',JSON.stringify(step.observation,null,2));item.append(pre);$('trace').append(item)}
+function error(err,retry=null){$('message').textContent=err.message;$('error').hidden=false;retryAction=retry;$('retry').hidden=!retry;}
+function setBusy(v){busy=v;for(let id of ['run','approve','reject','refresh','importTrace','picker'])$(id).disabled=v;}
+function renderList(){const q=$('search').value.toLowerCase(),tenant=$('tenant').value;const rows=scenarios.filter(s=>(!tenant||s.tenant===tenant)&&[s.title,s.id,s.ticket].join(' ').toLowerCase().includes(q));$('list').replaceChildren();$('total').textContent=rows.length+' / '+scenarios.length;for(let s of rows){let b=el('button','','case');b.type='button';b.setAttribute('aria-current',String(!current?.imported&&current?.id===s.id));let meta=el('div','','row');meta.append(el('span',s.id,'mono'),el('span',s.tenant));b.append(meta,el('strong',s.title));b.onclick=()=>select(s.id);$('list').append(b)}}
+function render(){if(!current)return;$('desk').hidden=false;$('loading').hidden=true;$('sid').textContent=current.id;$('org').textContent=current.tenant;$('title').textContent=current.title;$('ticket').textContent=current.ticket;let state=active?.status||'ready';$('status').textContent=state;$('status').className='tag '+state;$('label').textContent=active?'Run again':'Run triage';$('run').hidden=!!current.imported;$('hint').textContent=active?'Review the recorded evidence and decision below.':'Investigate the ticket using bounded diagnostic reads.';$('refresh').hidden=!active;$('planner').textContent=active?.planner||'—';const reads=active?.trace.length||0;$('steps').textContent=reads+(reads===1?' read':' reads');$('emptyTrace').hidden=reads>0;$('emptyTrace').querySelector('b').textContent=active?'No diagnostic reads':'Waiting for a triage run';$('emptyTrace').querySelector('p').hidden=!!active;$('trace').hidden=reads===0;$('trace').replaceChildren();for(const step of active?.trace||[]){let item=el('li','');let header=el('div','','row');header.append(el('strong',toolNames[step.tool]||step.tool),el('span',step.observation.status,'tag '+step.observation.status));item.append(header);let pre=el('pre',JSON.stringify(step.observation,null,2));item.append(pre);$('trace').append(item)}
 $('phases').replaceChildren();for(let [i,t] of ['Ticket','Diagnose','Review','Resolve'].entries()){let l=el('li','');l.append(el('span',String(i+1)),el('b',t));let phase=active?(['executed','rejected','blocked'].includes(state)?3:2):0;l.className=i<phase?'done':i===phase?'active':'';$('phases').append(l)}
 $('action').textContent=labels[active?.action]||(active?'No action proposed':'Awaiting investigation');$('description').textContent=active?.reason||'The planner can recommend only an action supported by diagnostic evidence.';$('decision').hidden=state!=='pending';$('resolution').hidden=!['executed','rejected','blocked'].includes(state);$('outcome').textContent=state==='executed'?'Sandbox record committed':state==='rejected'?'Rejected — no change':'Blocked — no change';$('result').textContent=state==='executed'?'A durable local record was created. No production service was modified.':'No sandbox effect was committed.';$('receipt').hidden=!active?.receipt;$('receipt').textContent=active?.receipt?JSON.stringify(JSON.parse(active.receipt),null,2):'';$('runId').textContent=active?'Run '+active.id:'No run selected';renderList();}
-function select(id){if(busy)return;current=scenarios.find(s=>s.id===id);active=null;$('picker').value=id;render()}
-async function initial(){try{scenarios=await api('/api/scenarios');if(!scenarios.length)throw Error('No scenarios');$('tenant').replaceChildren(new Option('All tenants',''));for(let s of [...new Set(scenarios.map(x=>x.tenant))])$('tenant').append(new Option(s,s));$('picker').replaceChildren(...scenarios.map(s=>new Option(s.id+' · '+s.title,s.id)));select(scenarios[0].id)}catch(e){error(e)}}
-async function operate(fn){if(busy)return;setBusy(true);$('error').hidden=true;try{active=await fn();render()}catch(e){error(e)}finally{setBusy(false)}}
-$('run').onclick=()=>operate(()=>api('/api/runs',{scenario_id:current.id}));$('approve').onclick=()=>operate(()=>api('/api/runs/'+active.id+'/decision',{approve:true}));$('reject').onclick=()=>operate(()=>api('/api/runs/'+active.id+'/decision',{approve:false}));$('refresh').onclick=()=>operate(()=>api('/api/runs/'+active.id));$('retry').onclick=()=>{ $('error').hidden=true;if(!current)initial();else if(active)$('refresh').click()};$('search').oninput=renderList;$('tenant').onchange=renderList;$('picker').onchange=e=>select(e.target.value);initial();
+function showRun(run){
+  active=run;
+  const scenario=run.source==='trace'?null:scenarios.find(s=>s.id===run.scenario_id);
+  current=scenario||{
+    id:run.scenario_id,tenant:run.tenant||'Local trace',imported:true,
+    title:run.scope_denied?'Access denied':'Imported RAG trace',
+    ticket:run.scope_denied?'[redacted]':'Imported ticket text is hidden in this view.'
+  };
+  $('picker').value=scenario?.id||'';
+  const url=new URL(location.href);
+  url.searchParams.set('run',run.id);
+  history.replaceState(null,'',url);
+  render();
+}
+function select(id){
+  if(busy||!id)return;
+  current=scenarios.find(s=>s.id===id);
+  active=null;
+  $('picker').value=id;
+  $('error').hidden=true;
+  const url=new URL(location.href);
+  url.searchParams.delete('run');
+  history.replaceState(null,'',url);
+  render();
+}
+async function initial(){
+  setBusy(true);
+  $('error').hidden=true;
+  const runId=new URLSearchParams(location.search).get('run');
+  try{
+    scenarios=await api('/api/scenarios');
+    if(!scenarios.length)throw Error('No scenarios');
+    $('tenant').replaceChildren(new Option('All tenants',''));
+    for(const tenant of new Set(scenarios.map(s=>s.tenant)))$('tenant').append(new Option(tenant,tenant));
+    const placeholder=new Option('Select a scenario','');
+    placeholder.disabled=true;
+    $('picker').replaceChildren(placeholder,...scenarios.map(s=>new Option(s.id+' · '+s.title,s.id)));
+    if(runId){
+      current=scenarios[0];
+      $('picker').value=current.id;
+      render();
+      if(!/^[0-9a-f]{32}$/.test(runId))throw Error('Invalid run identifier');
+      showRun(await api('/api/runs/'+runId));
+    }
+  }catch(e){error(e,initial)}finally{setBusy(false)}
+  if(scenarios.length&&!runId)select(scenarios[0].id);
+}
+async function operate(fn,replayable=false){
+  if(busy)return;
+  setBusy(true);
+  $('error').hidden=true;
+  try{showRun(await fn())}
+  catch(e){error(e,replayable?()=>operate(fn,true):null)}
+  finally{setBusy(false)}
+}
+async function importFile(file){
+  if(file.size>512*1024)throw Error('Choose a trace JSON file under 512 KB.');
+  let payload;
+  try{payload=JSON.parse(await file.text())}
+  catch{throw Error('Choose a valid trace JSON file.');}
+  return api('/api/traces',payload);
+}
+function decide(approve){
+  const path='/api/runs/'+active.id+'/decision';
+  return operate(()=>api(path,{approve}),true);
+}
+$('run').onclick=()=>operate(()=>api('/api/runs',{scenario_id:current.id}));
+$('approve').onclick=()=>decide(true);
+$('reject').onclick=()=>decide(false);
+$('refresh').onclick=()=>{
+  const path='/api/runs/'+active.id;
+  return operate(()=>api(path),true);
+};
+$('retry').onclick=()=>retryAction?.();
+$('importTrace').onclick=()=>$('traceFile').click();
+$('traceFile').onchange=({target})=>{
+  const file=target.files[0];
+  target.value='';
+  if(file)operate(()=>importFile(file));
+};
+$('search').oninput=renderList;
+$('tenant').onchange=renderList;
+$('picker').onchange=e=>select(e.target.value);
+initial();
 </script>
 </body></html>

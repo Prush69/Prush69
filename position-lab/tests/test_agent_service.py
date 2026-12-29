@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 from fastapi.testclient import TestClient
@@ -39,11 +40,12 @@ class ServiceTest(unittest.TestCase):
         self.db=Path(self.tmp.name)/'test.sqlite'
         self.client=TestClient(create_app(self.db))
     def tearDown(self):
+        self.client.close()
         self.tmp.cleanup()
     def start(self):
         return self.client.post('/api/runs',json={'scenario_id':'INC-001'}).json()
     def count(self):
-        with sqlite3.connect(self.db) as c:
+        with closing(sqlite3.connect(self.db)) as c:
             return c.execute('SELECT count(*) FROM effects').fetchone()[0]
     def test_review_and_idempotence(self):
         r=self.start()
@@ -55,8 +57,8 @@ class ServiceTest(unittest.TestCase):
         self.assertTrue(all(x.status_code==200 for x in replies))
         self.assertEqual(self.count(),1)
         self.assertEqual(self.client.get('/api/runs/'+r['id']).json()['status'],'executed')
-        restarted=TestClient(create_app(self.db))
-        self.assertEqual(restarted.get('/api/runs/'+r['id']).json(),replies[0].json())
+        with TestClient(create_app(self.db)) as restarted:
+            self.assertEqual(restarted.get('/api/runs/'+r['id']).json(),replies[0].json())
         self.assertEqual(self.client.post(url,json={'approve':False}).status_code,409)
     def test_rejection_and_csrf(self):
         r=self.start();url='/api/runs/'+r['id']+'/decision'
@@ -69,11 +71,49 @@ class ServiceTest(unittest.TestCase):
         trace=json.loads(Path('examples/trace.json').read_text())
         r=self.client.post('/api/traces',json=trace)
         self.assertEqual(r.json()['action'],'review_grader')
+        self.assertEqual(r.json()['source'], 'trace')
+        self.assertEqual(r.json()['tenant'], 'alder')
+        self.assertFalse(r.json()['scope_denied'])
+        self.assertNotIn(trace['ticket'], r.text)
         self.assertEqual(self.client.post('/api/traces',json=dict(trace,tenant='other')).status_code,422)
         self.assertEqual(self.client.post('/api/traces',json=dict(trace,expected='review_grader')).status_code,422)
-        denied=self.client.post('/api/traces',json=dict(trace,scope_granted=False,ticket='secret')).json()
+        denied_trace=dict(trace,scope_granted=False,title='private title',ticket='private ticket',
+                          prediction='private answer',aliases=['private alias'])
+        denied=self.client.post('/api/traces',json=denied_trace).json()
         self.assertEqual(denied['action'],'escalate_access')
-        self.assertNotIn('secret',json.dumps(denied))
+        self.assertTrue(denied['scope_denied'])
+        self.assertEqual(denied['trace'], [dict(tool='access',observation=dict(status='fault',granted=False))])
+        with TestClient(create_app(self.db)) as restarted:
+            stored=restarted.get('/api/runs/'+denied['id']).json()
+        self.assertEqual(stored, denied)
+        for field in ('title', 'ticket', 'prediction'):
+            self.assertNotIn(denied_trace[field], json.dumps(stored))
+        self.assertNotIn(denied_trace['aliases'][0], json.dumps(stored))
+
+    def test_blocked_run_cannot_commit_effect(self):
+        with TestClient(create_app(self.db, planner=lambda _: {'tool':'propose',
+                        'action':'review_grader','reason':'No diagnostic read'})) as client:
+            run=client.post('/api/runs',json={'scenario_id':'INC-001'}).json()
+            self.assertEqual(run['status'], 'blocked')
+            self.assertEqual(run['source'], 'scenario')
+            self.assertEqual(run['reason'], 'Proposal lacks matching diagnostic evidence')
+            self.assertIsNone(run['action'])
+            url='/api/runs/'+run['id']
+            for approve in (True, False):
+                response=client.post(url+'/decision',json={'approve':approve})
+                self.assertEqual(response.status_code, 409)
+            self.assertEqual(client.get(url).json(), run)
+        self.assertEqual(self.count(), 0)
+
+    def test_invalid_decision_leaves_run_pending(self):
+        run=self.start()
+        url='/api/runs/'+run['id']
+        for decision in ({'approve':'true'}, {'approve':True,'action':'review_grader'}):
+            self.assertEqual(self.client.post(url+'/decision',json=decision).status_code, 422)
+        self.assertEqual(self.client.post(url+'/decision',data={'approve':'true'}).status_code, 415)
+        self.assertEqual(self.client.get(url).json(), run)
+        self.assertEqual(self.count(), 0)
+
     def test_all_scenarios_through_api(self):
         for c in scenarios():
             run=self.client.post('/api/runs',json={'scenario_id':c['id']}).json()

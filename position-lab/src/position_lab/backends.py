@@ -72,7 +72,7 @@ class HFBackend:
     """Hugging Face causal language model. Use a local snapshot for offline runs."""
 
     def __init__(self, model, max_new_tokens=32, context_limit=None, chat=True,
-                 device="auto", revision=None):
+                 device="auto", revision=None, dtype="auto"):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -87,7 +87,7 @@ class HFBackend:
         if chat and not self.tokenizer.chat_template:
             raise ValueError("No chat template; use chat=False for raw prompts")
         self.model = AutoModelForCausalLM.from_pretrained(
-            model, torch_dtype="auto", **opts
+            model, torch_dtype=dtype, **opts
         ).to(device).eval()
         trained = getattr(self.model.config, "max_position_embeddings", None)
         self.context_limit = context_limit if context_limit is not None else (trained or 4096)

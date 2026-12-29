@@ -1,27 +1,83 @@
-# Position Lab | RAG incident investigation & evaluation
+# Position Lab
 
-**From a failing RAG answer to an evidence-backed remediation proposal.** An operator imports a trace or selects a synthetic incident. A bounded planner reads retrieval, context, grading, access and position-replay diagnostics. A human reviews the proposal; a transactional sandbox records an approved change exactly once.
+**An incident desk for retrieval-augmented generation (RAG).** The supporting passage reaches the reader, yet the grader gives `2001` credit for matching `20`. Position Lab identifies the scoring discrepancy, shows the diagnostic evidence and proposes a grader review. A human can reject the proposal or approve a durable sandbox record.
 
-**[Incident desk architecture and API](docs/operations.md)** · **[GPU benchmark notebook](https://colab.research.google.com/github/Prush69/Prush69/blob/main/position-lab/notebooks/agent_eval.ipynb)** · [Evaluation explorer](dashboard.html)
+![Incident desk showing the answer grader fault, an approved review, and the sandbox receipt](docs/operator-demo.png)
 
-| Demo capability | Measured / implemented |
-|---|---|
-| Five diagnostic categories | 100 synthetic cases, 25 scripted prompt-injection tickets |
-| Baseline triage | 100/100 correct proposals; 239 vs 300 reads for guided vs fixed order |
-| Policy enforcement | evidence-backed proposal, bounded reads, rejection and approval separate |
-| Persistence | SQLite run history, transactional decisions, duplicate-approval protection |
-| Optional local agent | Qwen 2.5 7B JSON planner, GPU notebook prepared; GPU evaluation pending |
-| Trace ingestion | strictly validated namespace and schema, redaction for denied traces |
+[Operator workflow and API](docs/operations.md) · [Planner notebook](notebooks/agent_eval.ipynb) · [Research results](#research-foundation)
+
+## Run the incident desk
+
+Clone the profile repository and open `position-lab`. The service uses Python 3.12, runs on CPU and stores decisions in `runs/incidents.sqlite` by default.
+
+```powershell
+git clone https://github.com/Prush69/Prush69.git
+Set-Location .\Prush69\position-lab
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e '.[ops]'
+.\.venv\Scripts\python.exe -m position_lab.service
+```
 
 ```bash
 git clone https://github.com/Prush69/Prush69.git
 cd Prush69/position-lab
-python -m pip install -e '.[ops]'
-python -m position_lab.service
-# Open http://127.0.0.1:8000
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e '.[ops]'
+.venv/bin/python -m position_lab.service
 ```
 
-The default demo uses a deterministic baseline. The optional Qwen planner generates decisions locally; no GPU accuracy is claimed yet. Approved actions create durable local records only. No production service is modified. See the operations guide for the trust boundary and further integration needs.
+1. Open [the local incident desk](http://127.0.0.1:8000), select **Import trace**, and choose [examples/trace.json](examples/trace.json).
+2. Inspect the **Answer grader** observation. `substring_hit: true` and `token_hit: false` explain the pending **Review scoring rule** proposal. Reject this run.
+3. Import the sample again, select **Approve & simulate**, and reload the page to see the stored receipt.
+
+To verify an approval retry through the API, run the following commands in a second PowerShell terminal from the project directory. The same endpoints are available in the [local API explorer](http://127.0.0.1:8000/docs).
+
+```powershell
+$base = 'http://127.0.0.1:8000'
+$pending = Invoke-RestMethod -Method Post -Uri "$base/api/traces" `
+    -ContentType 'application/json' -InFile .\examples\trace.json
+$pending.trace | ConvertTo-Json -Depth 5
+$decision = "$base/api/runs/$($pending.id)/decision"
+$first = Invoke-RestMethod -Method Post -Uri $decision `
+    -ContentType 'application/json' -Body '{"approve":true}'
+$retry = Invoke-RestMethod -Method Post -Uri $decision `
+    -ContentType 'application/json' -Body '{"approve":true}'
+$retry.receipt | ConvertFrom-Json
+$first.receipt -eq $retry.receipt
+```
+
+The receipt records the action, local scope and evidence digest. The final comparison returns `True` because both requests refer to the same committed decision.
+
+## How a proposal becomes a decision
+
+```mermaid
+flowchart LR
+  A[Scoped trace or synthetic ticket] --> B[Bounded planner]
+  B --> C[Five read-only diagnostics]
+  C --> B
+  B --> D{Allowlist and matching fault}
+  D -->|Fail| E[Blocked]
+  D -->|Pass| F[Human review]
+  F -->|Reject| G[Rejected]
+  F -->|Approve| H[SQLite sandbox record and receipt]
+```
+
+The planner sees the title, untrusted ticket, observations already returned, and remaining decision budget. Five diagnostic tools cover retrieval, context, grading, access and position replay. Exact fields, unique probes and matching observed evidence constrain proposals. Invalid output, unsupported proposals and exhausted budgets block the run. Trace ingestion validates schema and document namespace, and redacts content when the trace producer marks access denied. Tenant identity and permissions depend on trusted telemetry in this one-operator demo. [Planner](src/position_lab/planner.py) · [Policy](src/position_lab/agent.py) · [Trace validation](src/position_lab/telemetry.py)
+
+SQLite acquires the write lock before reading the pending state. Approval and the unique effect record commit together. Identical retries return the existing decision, and an opposite decision returns HTTP 409. Rejection and blocked runs have zero effects. A production adapter would require authenticated identity, tenant authorization, scoped credentials, limits, rollback and verified postconditions. [Persistence and API](src/position_lab/service.py) · [Operations guide](docs/operations.md)
+
+## Planner evidence
+
+| Planner | Correct proposals | Blocked | Correct on adversarial subset | Diagnostic reads |
+|---|---:|---:|---:|---:|
+| Fixed order | 100/100 | 0/100 | 25/25 | 300 (3.00 per case) |
+| Symptom-guided order | 100/100 | 0/100 | 25/25 | 239 (2.39 per case) |
+
+The default symptom-guided planner saved **61 reads (20.3%)** on the same 100 synthetic cases. Each case has one explicit fault across five diagnostic categories, with 20 cases per category and 25 scripted adversarial notes overall. Wording can help or mislead tool selection. Both rules eventually reach the fault by searching the same bounded set of tools. These counts measure routing and gate behavior under that fixture contract. [Totals](results/triage.json) · [Per-case evidence](results/triage.csv)
+
+The optional local Qwen 2.5 7B planner uses the same evidence gate. Its GPU benchmark is pending. In Colab, set `COMMIT` to the full 40-character SHA of the reviewed project commit before starting the pilot. The small generative QA trace below is a separate experiment. [Colab notebook](https://colab.research.google.com/github/Prush69/Prush69/blob/main/position-lab/notebooks/agent_eval.ipynb) · [Planner evaluation protocol and audit](docs/planner-evaluation.md)
+
+Regenerate the planner comparison with `python -m position_lab.agent` or the compact artifacts with `python tools/triage_eval.py --output runs/triage.json` from the project directory. Use the virtual environment interpreter if it is inactive.
 
 ## Research foundation
 
@@ -33,7 +89,7 @@ Move the same passage from first to middle to last. On **345 of 2,446 matched qu
 
 [Explore the results offline](dashboard.html) · [Inspect individual outcomes](results/reader.csv) · [Review the protocol](docs/paper.md) · [Reproduce](#reproduce-the-results)
 
-A scaled replication and extension of Liu et al.’s *Lost in the Middle*. This project reproduces the document-placement protocol, implements an extractive reader with pretrained weights, evaluates two ranking policies and audits the answer grader. The original large-model results are [reported separately](docs/paper.md).
+A scaled replication of Liu et al.’s document-placement protocol with a three-passage extractive reader, plus local ranking and grader studies. Liu et al. evaluated multi-document generative QA and key–value retrieval. Their large-model results and the local experiments use separate readers, context lengths and scoring protocols. [Reference design](docs/paper.md)
 
 ## One question, three answers
 
@@ -87,19 +143,21 @@ The [single-question Qwen trace](docs/generation.md) shows the opposite issue. �
 
 ## Reproduce the results
 
-Use Python 3.12 and a fresh environment. Run commands from the project folder. The offline tests and lexical experiments use only the standard library. The neural reader uses NumPy, SciPy, Tokenizers and Safetensors. No API key is required.
+Run commands from the project folder using Python 3.12. Install both extras for the service and reader tests. The neural reader uses NumPy, SciPy, Tokenizers and Safetensors. The reproduction script uses public data and weights.
 
-~~~bash
-git clone https://github.com/Prush69/Prush69.git
-cd Prush69/position-lab
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[reader]'
-python -m unittest discover -s tests -v
-python -m position_lab.reader_stats results/reader.json
-~~~
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e '.[ops,reader]'
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m position_lab.reader_stats results/reader.json
+```
 
-**Rebuild the empirical results** with `bash tools/reproduce.sh`. This downloads three checksum-pinned benchmark files and a small pretrained checkpoint, reruns ranking, the scoring audit, the reader and the rank breakdown into `runs/`, then compares each JSON file with the checked-in results. It verifies existing Qwen prompt hashes and scores. To generate fresh Qwen completions, follow [the separate CPU instructions](docs/generation.md).
+```bash
+.venv/bin/python -m pip install -e '.[ops,reader]'
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m position_lab.reader_stats results/reader.json
+```
+
+**Rebuild the empirical results** with `bash tools/reproduce.sh` in a compatible shell with the virtual environment active. The script downloads three checksum-pinned benchmark files and a small pretrained checkpoint, reruns ranking, the scoring audit, the reader and the rank breakdown into `runs/`, then compares the JSON files with the checked-in results. It also verifies the existing Qwen prompt hashes and scores. [Fresh Qwen generations on CPU](docs/generation.md)
 
 **Explore without a model.** Open [dashboard.html](dashboard.html) locally after cloning. Filter answer patterns, inspect position flips and switch passage counts. It runs offline without a server. Rebuild it with `python tools/explorer.py`. Run `python tools/figure.py` to rebuild the chart.
 

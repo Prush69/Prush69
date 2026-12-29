@@ -84,8 +84,8 @@ def main():
     p.add_argument('--verify',action='store_true')
     p.add_argument('--nq')
     a = p.parse_args()
-    config = json.loads(a.output.with_suffix('.config.json').read_text())
-    rows = [json.loads(line) for line in a.output.read_text().splitlines()]
+    config = json.loads(a.output.with_suffix('.config.json').read_text(encoding='utf-8'))
+    rows = [json.loads(line) for line in a.output.read_text(encoding='utf-8').splitlines()]
     result = summarize(rows, config['positions'], config['variants'], config['limit'])
     if a.verify:
         result['verified'] = verify(rows, config, a.nq)

@@ -30,14 +30,14 @@ def evaluate(examples, engine, variants, path, config):
     path.parent.mkdir(parents=True, exist_ok=True)
     manifest = path.with_suffix('.config.json')
     if manifest.exists():
-        if json.loads(manifest.read_text()) != config:
+        if json.loads(manifest.read_text(encoding='utf-8')) != config:
             raise ValueError('Run configuration changed. Choose another output.')
     elif path.exists():
         raise ValueError('Missing manifest for existing run')
     else:
-        manifest.write_text(json.dumps(config, indent=2, sort_keys=True)+'\n')
+        manifest.write_text(json.dumps(config, indent=2, sort_keys=True)+'\n', encoding='utf-8')
     if path.exists():
-        for line in path.read_text().splitlines():
+        for line in path.read_text(encoding='utf-8').splitlines():
             row = json.loads(line)
             key = row['case'], row['variant'], row['position']
             if key in seen:

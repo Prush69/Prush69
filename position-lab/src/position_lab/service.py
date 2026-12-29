@@ -42,15 +42,17 @@ def create_app(db_path='runs/incidents.sqlite', planner=rules, planner_name='rul
     app = FastAPI(title='Position Lab • Incident desk')
     catalog = {c['id']:c for c in scenarios()}
     lock = Lock()
-    def persist(case):
+    def persist(case, source):
         # Scope-denied fixtures contain only synthetic data, but redact them too.
-        if case['observations']['access'].get('granted') is False:
+        scope_denied = case['observations']['access'].get('granted') is False
+        if scope_denied:
             case = dict(case, title='Access denied', ticket='[redacted]',
                         observations={k:({'status':'fault','granted':False} if k=='access'
                                          else {'status':'ok','checked':False}) for k in ACTIONS})
         with lock:
             result = investigate(case,planner)
-        result.update(id=uuid.uuid4().hex,scenario_id=case['id'],planner=planner_name)
+        result.update(id=uuid.uuid4().hex, scenario_id=case['id'], planner=planner_name,
+                      source=source, tenant=case['tenant'], scope_denied=scope_denied)
         with closing(connection()) as con, con:
             con.execute('INSERT INTO runs VALUES (?,?,?)',(result['id'],json.dumps(result),case['tenant']))
         return result
@@ -79,7 +81,7 @@ def create_app(db_path='runs/incidents.sqlite', planner=rules, planner_name='rul
     def start(payload:Start):
         if payload.scenario_id not in catalog:
             raise HTTPException(404,'Scenario not found')
-        return persist(catalog[payload.scenario_id])
+        return persist(catalog[payload.scenario_id], source='scenario')
 
     @app.post('/api/traces')
     def import_trace(payload:dict):
@@ -87,7 +89,7 @@ def create_app(db_path='runs/incidents.sqlite', planner=rules, planner_name='rul
             case=from_trace(payload)
         except ValueError:
             raise HTTPException(422,'Invalid or ambiguous tenant-scoped trace') from None
-        return persist(case)
+        return persist(case, source='trace')
 
     def fetch(con,run_id):
         row=con.execute('SELECT payload FROM runs WHERE id=?',(run_id,)).fetchone()

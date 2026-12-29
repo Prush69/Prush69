@@ -2,6 +2,8 @@
 
 Run the [Colab notebook](../notebooks/agent_eval.ipynb) on a GPU runtime. Enter the full Git commit SHA and use a fresh output directory for each trial. Start with 20 cases, 120 generation calls at most, and 1,200 seconds after loading. Consider a separate 100-case run after reviewing the pilot. The pilot cases are the first 20 cases of the 100-case set.
 
+The models are public. If Colab prompts for access to a stored Hugging Face token during library startup, cancel the prompt to continue with anonymous access.
+
 The runner loads the pinned Qwen 2.5 7B Instruct revision with 4-bit NF4 double quantization and greedy decoding. The manifest records Python, CUDA, GPU, VRAM, package versions, compute dtype, model and fixture fingerprints, checkout commit, UTC start time, and time and call limits. Session telemetry includes model load time and PyTorch allocator peaks where measurements were collected. The decision deadline excludes model loading and cannot preempt a running CUDA operation.
 
 Each case records the selected diagnostic sequence, gate outcome, sanitized parsed action labels, and per-decision timing and token use. The model receives the incident title, untrusted ticket, authorized observations and remaining decision budget. The artifact omits ticket text, raw generation, free-text rationales and exception messages. A parser or evidence-gate rejection is a completed, blocked outcome. A deadline or runtime failure during a case produces an incomplete outcome. A model-load failure has zero attempted cases.
